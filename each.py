@@ -108,6 +108,7 @@ def compile_delimiters_regex(delimiters: Sequence[str]) -> re.Pattern[str]:
     """
     escaped = (re.escape(d) for d in delimiters)
     pattern: str = "|".join(escaped)
+
     return re.compile(pattern)
 
 
@@ -128,6 +129,7 @@ def decode_stdin(encoding: str, errors: str) -> str:
         Decoded stdin contents as a single string.
     """
     data: bytes = sys.stdin.buffer.read()
+
     return data.decode(encoding, errors=errors)
 
 
@@ -206,6 +208,7 @@ def apply_environment(env_kv: Sequence[str]) -> dict[str, str]:
         (i.e., missing key).
     """
     extra: dict[str, str] = {}
+
     for item in env_kv:
         if "=" not in item or item.startswith("="):
             raise ValueError(f"Invalid env item (expected KEY=VALUE): {item!r}")
@@ -214,6 +217,7 @@ def apply_environment(env_kv: Sequence[str]) -> dict[str, str]:
 
     merged: dict[str, str] = dict(os.environ)
     merged.update(extra)
+
     return merged
 
 
@@ -244,6 +248,7 @@ def build_command(
         Final shell command string with placeholder occurrences replaced.
     """
     arg: str = shlex.quote(argument) if quote else argument
+
     return template.replace(placeholder, arg)
 
 
@@ -297,6 +302,7 @@ def run_command(
         check=False,
         env=env,
     )
+
     return completed.returncode
 
 
@@ -327,6 +333,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
             "(friendlier xargs with explicit {} substitution)."
         ),
     )
+
     parser.add_argument(
         "command",
         type=str,
@@ -342,6 +349,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         default="{}",
         help="Placeholder to replace (default: '{}').",
     )
+
     # Input splitting
     parser.add_argument(
         "-d",
@@ -369,6 +377,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Keep empty tokens produced by consecutive delimiters.",
     )
+
     # I/O and encoding
     parser.add_argument(
         "-E",
@@ -384,6 +393,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
             "'surrogatepass', etc."
         ),
     )
+
     # Execution control
     parser.add_argument(
         "-P",
@@ -442,8 +452,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
     # Validate placeholder presence
     placeholder: str = args.placeholder
+
     if placeholder not in args.command:
         eprint(f"ERROR: command must contain placeholder {placeholder!r}")
+
         raise SystemExit(EXIT_NO_PLACEHOLDER)
 
     # Validate environment items (structure only)
@@ -451,6 +463,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         _ = apply_environment(args.env)
     except ValueError as exc:
         eprint(f"ERROR: {exc}")
+
         raise SystemExit(EXIT_BAD_ENV) from exc
 
     # Guard against stdin contention in parallel mode
@@ -459,6 +472,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
             "ERROR: -P/--max-procs > 1 requires --no-stdin to avoid "
             "stdin contention."
         )
+
         raise SystemExit(EXIT_NEEDS_NO_STDIN_FOR_PAR)
 
     return args
@@ -514,6 +528,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 quote=quote,
             )
             print(cmd_str)
+
         return EXIT_OK
 
     # Sequential execution path
@@ -535,10 +550,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             if rc != 0:
                 # Propagate the first failing child exit code
                 return rc or EXIT_CHILD_FAILED
+
         return EXIT_OK
 
     # Parallel execution path (order of outputs is not guaranteed)
     return_code: int = EXIT_OK
+
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.max_procs) as pool:
         futures: list[concurrent.futures.Future[int]] = []
         for tok in tokens:
