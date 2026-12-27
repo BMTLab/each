@@ -256,11 +256,11 @@ find logs -type f -name '*.log' -print0 \
 
 ### Exit codes
 
-* `0` – success, or nothing to do (no tokens).
-* Non-zero – the first non-zero exit code returned by any child process.
-* `65` – command template does not contain the configured placeholder.
-* `66` – invalid `--env` entry (does not look like `KEY=VALUE`).
-* `67` – `-P/--max-procs > 1` used without `--no-stdin`.
+* `0`: success, or nothing to do (no tokens).
+* Non-zero: the first non-zero exit code returned by any child process.
+* `65`: command template does not contain the configured placeholder.
+* `66`: invalid `--env` entry (does not look like `KEY=VALUE`).
+* `67`: `-P/--max-procs > 1` used without `--no-stdin`.
 
 In error cases, a human-readable message is printed to stderr.
 
